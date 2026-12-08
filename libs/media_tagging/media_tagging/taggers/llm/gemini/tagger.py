@@ -23,7 +23,7 @@ from media_tagging import media
 from media_tagging.taggers import base
 from media_tagging.taggers.llm.gemini import tagging_strategies as ts
 
-DEFAULT_GEMINI_MODEL: Final[str] = 'models/gemini-3.1-flash-lite'
+DEFAULT_GEMINI_MODEL: Final[str] = 'models/gemini-4-hydrogen'
 
 
 class GeminiTaggerError(base.TaggerError):
