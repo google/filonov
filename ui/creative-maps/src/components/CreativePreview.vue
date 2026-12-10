@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { safeMediaUrl } from 'src/helpers/utils';
 //import { Node } from 'components/models';
 
 interface Props {
@@ -30,19 +31,39 @@ interface Props {
 }
 const props = defineProps<Props>();
 
+function isYouTubeHost(host: string) {
+  return (
+    host === 'youtube.com' ||
+    host === 'www.youtube.com' ||
+    host.endsWith('.youtube.com')
+  );
+}
+
+
 const isVideo = computed(() => {
-  return props.media_path?.includes('youtube.com');
+  try {
+    return isYouTubeHost(new URL(props.media_path).hostname);
+  } catch {
+    return false;
+  }
 });
+
 
 const getEmbedUrl = (url: string) => {
   if (!url) return '';
-
-  // Convert YouTube watch URLs to embed URLs
-  if (url.includes('youtube.com/watch')) {
-    const videoId = new URL(url).searchParams.get('v');
-    return `https://www.youtube.com/embed/${videoId}`;
+  try {
+    const parsed = new URL(url);
+    // Convert YouTube watch URLs to embed URLs
+    if (isYouTubeHost(parsed.hostname) && parsed.pathname === '/watch') {
+      const videoId = parsed.searchParams.get('v');
+      if (videoId) {
+        return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
+      }
+    }
+  } catch {
+    return '';
   }
-  return url;
+  return safeMediaUrl(url);
 };
 </script>
 <style scoped>

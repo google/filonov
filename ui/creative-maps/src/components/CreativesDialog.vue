@@ -33,7 +33,7 @@
 
           <template #body-cell-media_path="props">
             <q-td :props="props">
-              <a :href="props.value" target="_blank">{{ props.value }}</a>
+              <a :href="safeMediaUrl(props.value)" target="_blank">{{ safeMediaUrl(props.value) }}</a>
             </q-td>
           </template>
         </q-table>
@@ -47,6 +47,7 @@ import { computed } from 'vue';
 import { QTableColumn, exportFile } from 'quasar';
 import { Node } from './models';
 import { exportTable } from 'src/helpers/export';
+import { safeMediaUrl } from 'src/helpers/utils';
 
 interface Props {
   nodes: Node[];
